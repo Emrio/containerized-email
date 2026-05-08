@@ -30,3 +30,13 @@ services:
     volumes:
       - postfix-spool:/var/spool/postfix
       - maildata:/var/mail/vhosts
+
+  dovecot:
+    build: ./dovecot
+    restart: unless-stopped
+    networks:
+      internet:
+        aliases:
+          - "imap.x.org"
+    volumes:
+      - maildata:/var/mail/vhosts
