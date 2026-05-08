@@ -3,6 +3,7 @@ maillog_file = /dev/stdout
 myhostname = mx1.x.org
 mydomain = x.org
 myorigin = $mydomain
+mynetworks = 127.0.0.0/8 172.27.0.0/24
 inet_interfaces = all
 inet_protocols = ipv4
 

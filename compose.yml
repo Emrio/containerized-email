@@ -1,8 +1,14 @@
 networks:
   mailnet:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.27.0.0/24
   internet:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.25.0.0/24
 
 volumes:
   postfix-spool:
@@ -65,7 +71,6 @@ services:
     command: bats /tests/
     networks:
       internet:
-      mailnet:
     volumes:
       - ./tests:/tests:ro
     depends_on:

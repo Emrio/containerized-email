@@ -8,7 +8,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
   -subj "/CN=email.x.org" \
   -addext "subjectAltName=DNS:mx1.x.org,DNS:imap.x.org"
 
-docker compose up -d --wait
+docker compose up -d --wait --build
 docker compose run --rm tester bats /tests/
 EXIT_CODE=$?
 
