@@ -1,0 +1,22 @@
+maillog_file = /dev/stdout
+
+myhostname = mx1.x.org
+mydomain = x.org
+myorigin = $mydomain
+inet_interfaces = all
+inet_protocols = ipv4
+
+# Disable local system-user delivery; we only want virtual mailboxes
+mydestination =
+local_transport = error:local delivery disabled
+local_recipient_maps =
+
+# Virtual mailbox delivery (flat-file, no DB yet)
+virtual_mailbox_domains = x.org
+virtual_mailbox_base = /var/mail/vhosts
+virtual_mailbox_maps = hash:/etc/postfix/vmailbox
+virtual_minimum_uid = 100
+virtual_uid_maps = static:5000
+virtual_gid_maps = static:5000
+
+smtpd_relay_restrictions = permit_mynetworks reject_unauth_destination

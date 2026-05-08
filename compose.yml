@@ -7,10 +7,8 @@ networks:
 volumes:
   postfix-spool:
     driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ./volumes/postfix-spool
+  maildata:
+    driver: local
 
 services:
   user:
@@ -31,3 +29,4 @@ services:
           - "postfix.email1.xorg.local"
     volumes:
       - postfix-spool:/var/spool/postfix
+      - maildata:/var/mail/vhosts

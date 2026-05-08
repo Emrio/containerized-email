@@ -7,6 +7,16 @@ RUN apt-get update \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 
-EXPOSE 25 465 587
+RUN groupadd -g 5000 vmail \
+  && useradd -u 5000 -g vmail -s /sbin/nologin vmail \
+  && mkdir -p /var/mail/vhosts \
+  && chown vmail:vmail /var/mail/vhosts
 
-CMD ["/usr/sbin/postfix", "start-fg"]
+COPY main.cf /etc/postfix/main.cf
+COPY vmailbox /etc/postfix/vmailbox
+
+RUN postmap /etc/postfix/vmailbox
+
+EXPOSE 25
+
+CMD ["/usr/lib/postfix/sbin/master", "-d", "-c", "/etc/postfix"]
