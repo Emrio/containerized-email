@@ -1,6 +1,8 @@
 networks:
   mailnet:
     driver: bridge
+  internet:
+    driver: bridge
 
 volumes:
   postfix-spool:
@@ -11,10 +13,21 @@ volumes:
       device: ./volumes/postfix-spool
 
 services:
+  user:
+    image: busybox
+    command: sleep infinity
+    networks:
+      internet:
+
   postfix:
     build: ./postfix
     restart: unless-stopped
     networks:
-      - mailnet
+      internet:
+        aliases:
+          - "mx1.x.org"
+      mailnet:
+        aliases:
+          - "postfix.email1.xorg.local"
     volumes:
       - postfix-spool:/var/spool/postfix
