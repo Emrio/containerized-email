@@ -1,0 +1,20 @@
+networks:
+  mailnet:
+    driver: bridge
+
+volumes:
+  postfix-spool:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./volumes/postfix-spool
+
+services:
+  postfix:
+    build: ./postfix
+    restart: unless-stopped
+    networks:
+      - mailnet
+    volumes:
+      - postfix-spool:/var/spool/postfix
