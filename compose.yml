@@ -17,11 +17,11 @@ volumes:
       device: ./volumes/certs
 
 services:
-  user:
-    image: nicolaka/netshoot
-    command: sleep infinity
-    networks:
-      internet:
+  # user:
+  #   image: nicolaka/netshoot
+  #   command: sleep infinity
+  #   networks:
+  #     internet:
 
   postfix:
     build: ./postfix
@@ -37,6 +37,11 @@ services:
       - postfix-spool:/var/spool/postfix
       - maildata:/var/mail/vhosts
       - certs:/etc/ssl/mail:ro
+    healthcheck:
+      test: ["CMD", "postfix", "status"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   dovecot:
     build: ./dovecot
@@ -48,3 +53,23 @@ services:
     volumes:
       - maildata:/var/mail/vhosts
       - certs:/etc/ssl/mail:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'cat < /dev/null > /dev/tcp/localhost/143'"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  tester:
+    profiles: [test]
+    build: ./tester
+    command: bats /tests/
+    networks:
+      internet:
+      mailnet:
+    volumes:
+      - ./tests:/tests:ro
+    depends_on:
+      postfix:
+        condition: service_healthy
+      dovecot:
+        condition: service_healthy
