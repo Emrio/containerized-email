@@ -20,3 +20,12 @@ virtual_uid_maps = static:5000
 virtual_gid_maps = static:5000
 
 smtpd_relay_restrictions = permit_mynetworks reject_unauth_destination
+
+# Inbound TLS
+smtpd_tls_cert_file = /etc/ssl/mail/cert.pem
+smtpd_tls_key_file  = /etc/ssl/mail/key.pem
+smtpd_tls_security_level = may
+smtpd_tls_protocols = !SSLv2, !SSLv3, !TLSv1, !TLSv1.1
+smtpd_tls_ciphers = high
+smtpd_tls_session_cache_database = btree:${data_directory}/smtpd_scache
+smtpd_tls_loglevel = 1
