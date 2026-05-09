@@ -21,6 +21,7 @@ volumes:
       o: bind
       device: ./volumes/certs
   db-data:
+  valkey-data:
 
 services:
   # user:
@@ -46,6 +47,35 @@ services:
       timeout: 3s
       retries: 10
 
+  valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    networks:
+      mailnet:
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  rspamd:
+    build: ./images/rspamd
+    restart: unless-stopped
+    networks:
+      mailnet:
+    depends_on:
+      valkey:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "rspamc", "stat"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   postfix:
     build: ./images/postfix
     restart: unless-stopped
@@ -61,6 +91,8 @@ services:
       - dovecot-auth:/var/dovecot-auth
     depends_on:
       db:
+        condition: service_healthy
+      rspamd:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "postfix", "status"]
