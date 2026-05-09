@@ -13,9 +13,7 @@ networks:
 volumes:
   dovecot-auth:
   postfix-spool:
-    driver: local
   maildata:
-    driver: local
   certs:
     driver: local
     driver_opts:
