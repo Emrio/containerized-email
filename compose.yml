@@ -11,6 +11,7 @@ networks:
         - subnet: 172.25.0.0/24
 
 volumes:
+  dovecot-auth:
   postfix-spool:
     driver: local
   maildata:
@@ -43,6 +44,7 @@ services:
       - postfix-spool:/var/spool/postfix
       - maildata:/var/mail/vhosts
       - certs:/etc/ssl/mail:ro
+      - dovecot-auth:/var/dovecot-auth
     healthcheck:
       test: ["CMD", "postfix", "status"]
       interval: 5s
@@ -59,6 +61,7 @@ services:
     volumes:
       - maildata:/var/mail/vhosts
       - certs:/etc/ssl/mail:ro
+      - dovecot-auth:/var/dovecot-auth
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'cat < /dev/null > /dev/tcp/localhost/143'"]
       interval: 5s

@@ -12,11 +12,14 @@ RUN groupadd -g 5000 vmail \
   && mkdir -p /var/mail/vhosts \
   && chown vmail:vmail /var/mail/vhosts
 
+RUN usermod -aG vmail postfix
+
 COPY main.cf /etc/postfix/main.cf
+COPY master.cf /etc/postfix/master.cf
 COPY vmailbox /etc/postfix/vmailbox
 
 RUN postmap /etc/postfix/vmailbox
 
-EXPOSE 25
+EXPOSE 25 587
 
 CMD ["/usr/lib/postfix/sbin/master", "-d", "-c", "/etc/postfix"]
