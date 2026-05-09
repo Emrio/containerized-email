@@ -3,7 +3,7 @@ FROM debian:bookworm-slim
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends postfix \
+  && apt-get install -y --no-install-recommends postfix postfix-mysql \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 
@@ -16,9 +16,9 @@ RUN usermod -aG vmail postfix
 
 COPY main.cf /etc/postfix/main.cf
 COPY master.cf /etc/postfix/master.cf
-COPY vmailbox /etc/postfix/vmailbox
-
-RUN postmap /etc/postfix/vmailbox
+COPY mysql-virtual-domains.cf    /etc/postfix/mysql-virtual-domains.cf
+COPY mysql-virtual-mailboxes.cf  /etc/postfix/mysql-virtual-mailboxes.cf
+COPY mysql-virtual-aliases.cf    /etc/postfix/mysql-virtual-aliases.cf
 
 EXPOSE 25 587
 

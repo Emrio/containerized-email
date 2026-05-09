@@ -20,6 +20,7 @@ volumes:
       type: none
       o: bind
       device: ./volumes/certs
+  db-data:
 
 services:
   # user:
@@ -27,6 +28,23 @@ services:
   #   command: sleep infinity
   #   networks:
   #     internet:
+
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    networks:
+      mailnet:
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: mailserver
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./mariadb/initdb.d:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   postfix:
     build: ./images/postfix
@@ -36,13 +54,14 @@ services:
         aliases:
           - "mx1.x.org"
       mailnet:
-        aliases:
-          - "postfix.email1.xorg.local"
     volumes:
       - postfix-spool:/var/spool/postfix
       - maildata:/var/mail/vhosts
       - certs:/etc/ssl/mail:ro
       - dovecot-auth:/var/dovecot-auth
+    depends_on:
+      db:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "postfix", "status"]
       interval: 5s
@@ -56,10 +75,14 @@ services:
       internet:
         aliases:
           - "imap.x.org"
+      mailnet:
     volumes:
       - maildata:/var/mail/vhosts
       - certs:/etc/ssl/mail:ro
       - dovecot-auth:/var/dovecot-auth
+    depends_on:
+      db:
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'cat < /dev/null > /dev/tcp/localhost/143'"]
       interval: 5s

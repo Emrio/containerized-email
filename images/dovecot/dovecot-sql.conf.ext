@@ -1,0 +1,6 @@
+driver  = mysql
+connect = host=db dbname=mailserver user=mailuser password=mailpassword
+
+default_pass_scheme = PLAIN
+
+password_query = SELECT password FROM virtual_users WHERE email='%u'

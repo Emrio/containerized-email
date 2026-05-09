@@ -12,10 +12,11 @@ mydestination =
 local_transport = error:local delivery disabled
 local_recipient_maps =
 
-# Virtual mailbox delivery (flat-file, no DB yet)
-virtual_mailbox_domains = x.org
+# Virtual mailbox delivery
+virtual_mailbox_domains = mysql:/etc/postfix/mysql-virtual-domains.cf
+virtual_mailbox_maps    = mysql:/etc/postfix/mysql-virtual-mailboxes.cf
+virtual_alias_maps      = mysql:/etc/postfix/mysql-virtual-aliases.cf
 virtual_mailbox_base = /var/mail/vhosts
-virtual_mailbox_maps = hash:/etc/postfix/vmailbox
 virtual_minimum_uid = 100
 virtual_uid_maps = static:5000
 virtual_gid_maps = static:5000
