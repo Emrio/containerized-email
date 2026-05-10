@@ -1,5 +1,14 @@
 # Containerized email infrastructure
 
+Recipes and configuration for an experimental container-based email infrastructure. Currently supported features include:
+- SMTP and IMAP servers ;
+- Multi-domain, multi-user, aliases, and virtual mailboxes ;
+- DKIM signing for authenticated users and local email ;
+- TLS termination with self-signed certificates ;
+- Antispam and antivirus (rspamd + ClamAV) ;
+- Greylisting ;
+- Unit and end-to-end tests.
+
 ## Testing
 
 This project aims to maximize test coverage.
@@ -69,3 +78,4 @@ $ docker compose run --rm tester curl -s "imap://imap.x.org:143/INBOX;MAILINDEX=
 - Local users / LMTP support?
 - Catch-all? Undelivered mail handling / return to sender?
 - SRS?
+- Better infra to store mail data persistently?
