@@ -31,6 +31,12 @@ volumes:
       device: ./volumes/certs
   db-data:
   valkey-data:
+  dkim-keys:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./volumes/dkim
 
 services:
   # user:
@@ -74,6 +80,8 @@ services:
     restart: unless-stopped
     networks:
       mailnet:
+    volumes:
+      - dkim-keys:/etc/rspamd/dkim:ro
     depends_on:
       valkey:
         condition: service_healthy
@@ -96,6 +104,8 @@ services:
         aliases:
           - "mx1-trusted.x.org"
       mailnet:
+        aliases:
+          - "mx1-internal.x.org"
     volumes:
       - postfix-spool:/var/spool/postfix
       - maildata:/var/mail/vhosts
@@ -140,6 +150,7 @@ services:
     networks:
       internet:
       internet_trusted:
+      mailnet:
     volumes:
       - ./tests:/tests:ro
     depends_on:
