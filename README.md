@@ -49,3 +49,23 @@ $ docker compose run --rm tester curl -s "imap://imap.x.org:143/INBOX;MAILINDEX=
                                       --user "test@x.org:testpassword" \
                                       --ssl-reqd --insecure
 ```
+
+## TODO
+
+- Backup and restore mail data
+- envsubst / .env wiring (hostname, domain name, passwords, etc.)
+- Blacklist
+- Monitoring, logging, telemetry
+- CI/CD tests + publish images (daily?) + deployment on prod?
+- Production LE cert management
+- Handle Xorg business logic: homonyms, mailing lists, canonical aliases, header filtering, google workspace delivery, mailman, failover mail servers, existing db drivers, bounce handling, poison, honeypot, etc.
+
+## Questions
+
+- Is it OK to disable chroot in Postfix in a containerized environment?
+- Schedule clamav database updates manually?
+- Webmail interface?
+- Bayesian spam filtering?
+- Local users / LMTP support?
+- Catch-all? Undelivered mail handling / return to sender?
+- SRS?
