@@ -13,6 +13,7 @@ openssl genrsa -out volumes/dkim/x.org.mail.key 2048
 
 docker compose up -d --wait --build
 sleep 2 # Replace with proper health checks in the future
+
 docker compose run --rm tester bats /tests/
 EXIT_CODE=$?
 
