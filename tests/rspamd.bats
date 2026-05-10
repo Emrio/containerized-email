@@ -8,15 +8,23 @@
 
 @test "clean mail passes filter" {
   run swaks --to test@x.org --from sender@test.com \
-            --server mx1.x.org --port 25 \
+            --server mx1-trusted.x.org --port 25 \
             --body "This is a normal clean message." \
             --hide-all
   [ "$status" -eq 0 ]
 }
 
+@test "first delivery from unknown sender is greylisted" {
+  run swaks --to test@x.org --from greytest@external.com \
+            --server mx1.x.org --port 25 \
+            --body "greylist probe"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"451"* ]]
+}
+
 @test "delivered mail is stamped with rspamd result header" {
   run swaks --to test@x.org --from sender@test.com \
-            --server mx1.x.org --port 25 \
+            --server mx1-trusted.x.org --port 25 \
             --header "Subject: rspamd-header-test" \
             --body "Checking for rspamd headers." \
             --hide-all
@@ -39,5 +47,5 @@
        --user "test@x.org:testpassword" \
        --ssl-reqd --insecure
   [ "$status" -eq 0 ]
-  [[ "$output" == *"X-Spamd-Result"* ]]
+  [[ "$output" == *"X-Spam-Status"* ]]
 }

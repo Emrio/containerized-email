@@ -4,7 +4,16 @@ networks:
     ipam:
       config:
         - subnet: 172.27.0.0/24
+  # untrusted internet (greylisting)
   internet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 203.0.113.0/24
+  # rspamd automatically skips greylisting and spam checks for
+  # senders on this network. Used by tests that need reliable
+  # delivery without fighting greylisting delays.
+  internet_trusted:
     driver: bridge
     ipam:
       config:
@@ -83,6 +92,9 @@ services:
       internet:
         aliases:
           - "mx1.x.org"
+      internet_trusted:
+        aliases:
+          - "mx1-trusted.x.org"
       mailnet:
     volumes:
       - postfix-spool:/var/spool/postfix
@@ -127,6 +139,7 @@ services:
     command: bats /tests/
     networks:
       internet:
+      internet_trusted:
     volumes:
       - ./tests:/tests:ro
     depends_on:

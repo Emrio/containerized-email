@@ -1,14 +1,14 @@
 setup_file() {
   # Send a full message (not --quit-after RCPT) so it actually gets delivered
   swaks --to test@x.org --from sender@test.com \
-        --server mx1.x.org --port 25 \
+        --server mx1-trusted.x.org --port 25 \
         --header "Subject: e2e-test" \
         --body "Hello from e2e test" \
         --hide-all
 
   # Send a message via alias — should land in test@x.org's mailbox
   swaks --to alias@x.org --from sender@test.com \
-        --server mx1.x.org --port 25 \
+        --server mx1-trusted.x.org --port 25 \
         --header "Subject: alias-test" \
         --body "Hello via alias" \
         --hide-all
