@@ -11,8 +11,6 @@ $ ./scripts/test.sh
 
 ## Setup
 
-Create self-signed TLS certificate for Postfix and Dovecot:
-
 ```bash
 $ mkdir -p volumes/certs volumes/dkim
 $ openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
@@ -22,4 +20,32 @@ $ openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
   -addext "subjectAltName=DNS:mx1.x.org,DNS:imap.x.org"
 $ openssl genrsa -out volumes/dkim/x.org.mail.key 2048
 $ docker compose up -d --build --wait
+```
+
+## Usage
+
+Send an email:
+
+```bash
+$ docker compose run --rm tester swaks --to test@x.org --from sender@test.com \
+                                       --server mx1-trusted.x.org --port 25 \
+                                       --header "Subject: Hello world!" \
+                                       --body "This is a test email sent using swaks."
+```
+
+Fetch inbox:
+
+```bash
+$ docker compose run --rm tester curl -s "imap://imap.x.org:143/INBOX" \
+                                      --user "test@x.org:testpassword" \
+                                      --ssl-reqd --insecure \
+                                      -X "SEARCH HEADER Subject Hello"
+```
+
+Fetch a specific email by index:
+
+```bash
+$ docker compose run --rm tester curl -s "imap://imap.x.org:143/INBOX;MAILINDEX=1" \
+                                      --user "test@x.org:testpassword" \
+                                      --ssl-reqd --insecure
 ```
